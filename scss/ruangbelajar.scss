@@ -1,0 +1,1783 @@
+// Ruang Belajar: brand layer on top of Boost.
+// The five colours below come from the theme settings (see theme_ruangbelajar_get_pre_scss); the rest is derived.
+
+$rbt-red: #D9242A !default;
+$rbt-navy: #172E55 !default;
+$rbt-cream: #F1DDBD !default;
+$rbt-accent: #F2A900 !default;
+$rbt-navbar-bg: #FFFFFF !default;
+
+$rbt-red-soft: mix($rbt-red, #fff, 8%);
+$rbt-red-line: mix($rbt-red, #fff, 25%);
+$rbt-red-ink: mix(#000, $rbt-red, 17%); // Small text on cream: the brand red alone misses 4.5:1 (WCAG AA).
+$rbt-danger: #D9242A; // Wrong or late. Fixed, so it stays red with any brand colour.
+$rbt-danger-soft: mix($rbt-danger, #fff, 8%);
+$rbt-danger-line: mix($rbt-danger, #fff, 25%);
+$rbt-danger-ink: mix(#000, $rbt-danger, 17%);
+$rbt-page: #FAF6EF;
+$rbt-gold: #F2C230;
+$rbt-ink: #5B6475;
+$rbt-line: #E8E1D6;
+$rbt-shadow: 0 1px 2px rgba($rbt-navy, .06);
+$rbt-shadow-lg: 0 8px 24px rgba($rbt-navy, .10);
+
+// Fonts (self-hosted in fonts/; Chewy: Apache 2.0, Open Sans: OFL).
+@font-face {
+    font-family: "Chewy";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url([[font:theme|chewy-latin.woff2]]) format("woff2");
+}
+@font-face {
+    font-family: "Open Sans";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url([[font:theme|opensans-latin.woff2]]) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Open Sans";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url([[font:theme|opensans-latin-ext.woff2]]) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+// Shared helpers.
+.rb-display {
+    font-family: "Chewy", "Open Sans", sans-serif;
+    font-weight: 400;
+    letter-spacing: .01em;
+    color: $rbt-navy;
+    line-height: 1.15;
+}
+
+.rb-eyebrow {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $rbt-red-ink;
+}
+
+// The full-width footer band is sized by a script (footer.mustache). With classic (Windows) scrollbars a page about
+// one screen high made the band and the scrollbars push each other: a scrollbar appeared, the band was resized, the
+// scrollbar went away, and so on (both scrollbars flickering, e.g. Site administration > Grades).
+// Keep room for the vertical scrollbar at all times, and never show a horizontal one for a few pixels of band.
+html {
+    scrollbar-gutter: stable;
+}
+
+#page-wrapper {
+    overflow-x: clip;
+}
+
+body {
+    background-color: $rbt-page;
+}
+
+// Link pages of Site administration (and course "More" pages): category headings that are links look like the
+// other headings (navy), red only on hover, instead of red next to a navy heading.
+#region-main .col-sm-3 > h4 > a {
+    color: $rbt-navy;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+        color: $rbt-red;
+        text-decoration: underline;
+    }
+}
+
+#page.drawers,
+#page-wrapper #page {
+    background-color: $rbt-page;
+}
+
+// Keep the footer band at the bottom of the window on short pages, and let #page grow with long content
+// (Boost lets it shrink to the window height, so its own bottom spacing ended up under the fixed bars).
+#page.drawers {
+    min-height: calc(100vh - #{$navbar-height});
+    flex-shrink: 0;
+}
+
+// Fallback without JavaScript: the activity bar stays fixed, keep the footer clear of it.
+body.hasstickyfooter:not(.rbt-docked-footer):not(.rbt-form-footer) #page.drawers {
+    padding-bottom: var(--sticky-footer-total-height, 4rem);
+}
+
+// Form action buttons (Moodle renders them as a sticky footer INSIDE the form: activity and course settings,
+// add/edit user, reset, grade import/export). footer.mustache leaves them in the form and marks them .rbt-formbar.
+// The bar rides along at the bottom of the window while the form is on screen and stops at the end of the form:
+// always visible (Boost would hide it while scrolling on small screens) and never over the site footer.
+body.rbt-form-footer #page.drawers {
+    margin-bottom: 0 !important;
+}
+
+form .stickyfooter.rbt-formbar {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    right: auto;
+    transform: none;
+    transition: none;
+    visibility: visible;
+    margin-top: 1.5rem;
+    border-top: 0 !important;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 18px rgba($rbt-navy, .08);
+
+    // Boost fixes the bar at 64px with overflow hidden: on phones the wrapped buttons were cut off.
+    .sticky-footer-content-wrapper {
+        max-width: none;
+        height: auto;
+        min-height: 4rem;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .sticky-footer-content {
+        height: auto;
+        min-height: 4rem;
+        overflow: visible;
+        justify-content: flex-start !important;
+        padding: .75rem 1rem !important;
+    }
+
+    @include media-breakpoint-down(sm) {
+        .sticky-footer-content {
+            padding: .6rem .75rem !important;
+        }
+
+        .btn {
+            flex: 1 1 auto;
+            padding: .45rem .8rem;
+            font-size: .9rem;
+        }
+    }
+
+    // The buttons are a form group: drop the form spacing and put a gap between them.
+    .fitem {
+        margin-bottom: 0 !important;
+    }
+
+    .d-flex.flex-wrap {
+        gap: .5rem;
+    }
+
+    .btn {
+        margin: 0;
+    }
+}
+
+// Activity bar ("Sebelumnya / Tandai selesai / Selanjutnya"): footer.mustache moves it just above the footer.
+// It stays at the bottom of the window while reading and stops right above the footer at the end of the page.
+body.rbt-docked-footer #page.drawers {
+    margin-bottom: 0 !important;
+}
+
+#page > .stickyfooter.rbt-docked {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    right: auto;
+    transform: none;
+    flex-shrink: 0;
+
+    // The bar now sits inside the page column, so the extra offsets Boost adds for open drawers are not needed.
+    .sticky-footer-content-wrapper,
+    .sticky-footer-supplementary-wrapper {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+
+#page > .stickyfooter.rbt-docked:not(.rbt-on) {
+    display: none;
+}
+
+// ---------- Top bar ----------
+.navbar.fixed-top.rbt-navbar {
+    background-color: $rbt-navbar-bg !important;
+    border-top: 3px solid $rbt-red;
+    border-bottom: 1px solid rgba($rbt-navy, .06);
+    box-shadow: 0 1px 3px rgba($rbt-navy, .05);
+
+    .rbt-brand {
+        gap: .55rem;
+        color: $rbt-navy;
+        text-decoration: none;
+    }
+
+    .rbt-brand-logo {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+    }
+
+    .rbt-brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+    }
+
+    .rbt-brand-name {
+        font-family: "Chewy", "Open Sans", sans-serif;
+        font-size: 1.15rem;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $rbt-navy;
+    }
+
+    .rbt-brand-sub {
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: $rbt-red;
+        margin-top: .15rem;
+    }
+
+    .primary-navigation .navigation .nav-link {
+        color: $rbt-navy;
+        font-weight: 600;
+        border-bottom: 3px solid transparent;
+    }
+
+    .primary-navigation .navigation .nav-link.active,
+    .primary-navigation .navigation .nav-link:hover {
+        color: $rbt-red;
+        border-bottom-color: $rbt-red;
+        background: transparent;
+    }
+
+    .nav-link,
+    .usermenu .login a,
+    .btn-open,
+    .popover-region-toggle .icon {
+        color: $rbt-navy;
+    }
+}
+
+// ---------- Buttons, cards, forms ----------
+.btn {
+    border-radius: .75rem;
+    font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-bg: #{$rbt-red};
+    --bs-btn-border-color: #{$rbt-red};
+    --bs-btn-hover-bg: #{darken($rbt-red, 8%)};
+    --bs-btn-hover-border-color: #{darken($rbt-red, 8%)};
+    --bs-btn-active-bg: #{darken($rbt-red, 12%)};
+    --bs-btn-active-border-color: #{darken($rbt-red, 12%)};
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #{$rbt-navy};
+    --bs-btn-border-color: #{$rbt-navy};
+    --bs-btn-hover-bg: #{$rbt-navy};
+    --bs-btn-hover-border-color: #{$rbt-navy};
+    --bs-btn-hover-color: #fff;
+}
+
+.card {
+    border-radius: 1rem;
+    border-color: $rbt-line;
+    box-shadow: $rbt-shadow;
+}
+
+.form-control,
+.form-select,
+.custom-select {
+    border-radius: .75rem;
+    border-color: $rbt-line;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: $rbt-red;
+    box-shadow: 0 0 0 .2rem rgba($rbt-red, .15);
+}
+
+.dashboard-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: $rbt-shadow-lg;
+    }
+}
+
+// ---------- Course index drawer (left panel on activity/course pages) ----------
+.drawer.drawer-left {
+    border: 0;
+    border-right: 1px solid $rbt-line;
+    box-shadow: 6px 0 18px rgba($rbt-navy, .06);
+
+    .drawerheader .courseindex-title,
+    .drawerheader h2,
+    .drawerheader .drawertitle {
+        color: $rbt-navy;
+        font-weight: 700;
+    }
+}
+
+.drawer.drawer-right {
+    border-left: 1px solid $rbt-line;
+}
+// ---------- Phone menu (primary drawer) ----------
+// Boost puts the header text on the left edge and makes the items full-width blocks with lines.
+// Here the title lines up with the item text and the items are rounded, inset rows like the capsule navigation,
+// 48px tall for thumbs.
+.drawer.drawer-primary {
+    .drawerheader {
+        padding: 0 .75rem 0 1.75rem;
+        border-bottom: 1px solid $rbt-line;
+
+        .drawerheadertop {
+            min-height: 64px;
+            padding: 0;
+        }
+
+        .sitename {
+            font-family: "Chewy", "Open Sans", sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: .02em;
+            color: $rbt-navy;
+        }
+    }
+
+    .drawercontent {
+        padding-top: .6rem;
+    }
+
+    .list-group {
+        margin: 0;
+    }
+
+    .list-group-item {
+        display: flex;
+        align-items: center;
+        width: auto; // Bootstrap's 100% would push the rounded row past the right margin.
+        min-height: 48px;
+        margin: .15rem .75rem;
+        padding: .6rem 1rem;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: $rbt-navy;
+        font-weight: 600;
+
+        &:hover,
+        &:focus-visible {
+            background: $rbt-red-soft;
+            color: $rbt-red;
+        }
+
+        &.active,
+        &.active:hover {
+            background: $rbt-red;
+            color: #fff;
+        }
+    }
+}
+
+// Moodle 5.3 "anchors" both drawers next to the content as floating cards on limited-width pages
+// (assignment, quiz, file, course page...). This theme keeps them flush with the screen edges on every page,
+// like the other pages. Phones and tablets already use edge drawers.
+@include media-breakpoint-up(lg) {
+    .pagelayout-standard,
+    body.limitedwidth {
+        .drawer.drawer-left,
+        .drawer.drawer-right {
+            top: $navbar-height;
+            height: calc(100vh - #{$navbar-height});
+            max-height: none;
+            border-radius: 0;
+            padding-bottom: 0;
+
+            .drawerheader {
+                padding-top: 0;
+
+                .drawerheadertop {
+                    height: $navbar-height;
+                    padding-bottom: 0;
+                }
+            }
+
+            .drawercontent {
+                flex-basis: 0;
+            }
+        }
+
+        // !important: Boost positions the anchored drawers with :has(#page...) rules that outrank a theme selector.
+        .drawer.drawer-left {
+            left: calc(-#{$drawer-left-width} - 10px) !important;
+            right: auto !important;
+            width: $drawer-left-width !important;
+            transition: left .2s ease, visibility .2s ease;
+
+            &.show {
+                left: 0 !important;
+            }
+        }
+
+        .drawer.drawer-right {
+            right: calc(-#{$drawer-right-width} - 10px) !important;
+            left: auto !important;
+            clip-path: none !important;
+            transition: right .2s ease, visibility .2s ease;
+
+            &.show {
+                right: 0 !important;
+            }
+        }
+
+        #page.drawers {
+            padding-left: 3rem;
+            padding-right: 3rem;
+
+            .main-inner {
+                margin-top: 1.5rem;
+            }
+
+            &.show-drawer-left {
+                margin-left: $drawer-left-width;
+                padding-left: 1rem;
+            }
+
+            &.show-drawer-right {
+                margin-right: $drawer-right-width;
+                padding-right: 1rem;
+            }
+        }
+
+        .drawer-toggles {
+            .drawer-toggler {
+                top: calc(#{$navbar-height} + 1rem);
+            }
+
+            .drawer-left-toggle {
+                left: 0 !important;
+                right: auto !important;
+            }
+
+            .drawer-right-toggle {
+                right: 0 !important;
+                left: auto !important;
+            }
+        }
+    }
+}
+
+.courseindex {
+    .courseindex-section-title .courseindex-link {
+        color: $rbt-navy;
+        font-weight: 700;
+    }
+
+    .courseindex-item .courseindex-link {
+        color: #27324A;
+    }
+
+    .courseindex-item:hover {
+        background-color: $rbt-red-soft;
+    }
+
+    .courseindex-item.pageitem {
+        background-color: $rbt-red;
+        border-color: $rbt-red;
+
+        a,
+        .courseindex-link {
+            color: #fff;
+        }
+    }
+
+    .completioninfo .icon,
+    .courseindex-item .completioninfo {
+        color: #1E9E5A;
+    }
+
+    // The whole section row opens/closes the section (footer.mustache script).
+    .courseindex-section-title {
+        cursor: pointer;
+    }
+
+    // Boost's focus ring (red, from $primary) also appeared after a mouse click, which looked like a glitch.
+    // Show a navy ring only for keyboard focus.
+    [role="treeitem"]:not([aria-expanded="true"]):focus:not(:focus-visible),
+    [role="treeitem"][aria-expanded="true"]:focus:not(:focus-visible) > *:first-child {
+        box-shadow: none;
+    }
+
+    [role="treeitem"]:not([aria-expanded="true"]):focus-visible,
+    [role="treeitem"][aria-expanded="true"]:focus-visible > *:first-child {
+        box-shadow: none;
+        outline: 2px solid $rbt-navy;
+        outline-offset: -2px;
+    }
+}
+
+// ---------- Ruang Belajar plugin (local_ruangbelajar): hero pattern and the display font for its headings ----------
+:root {
+    --rb-font-display: "Chewy", "Open Sans", sans-serif;
+}
+
+.rb-hero {
+    background: $rbt-cream url([[pix:theme|pattern]]);
+}
+
+// Chewy has one weight only: without this the browser would fake a bold one.
+.local-ruangbelajar .rb-display {
+    font-weight: 400;
+}
+
+// ---------- Footer band ----------
+.rbt-sitefooter {
+    background: $rbt-navy radial-gradient(rgba(255, 255, 255, .07) 1.5px, transparent 2px) 0 0 / 18px 18px;
+    color: rgba(255, 255, 255, .78);
+    font-size: .875rem;
+    padding: 1.5rem 1.25rem;
+    margin-top: 0;
+
+    // Leave room for Boost's round "?" footer button in the bottom-right corner.
+    @include media-breakpoint-up(md) {
+        padding-right: 4.5rem;
+    }
+    // Full window width is set by the script in templates/theme_boost/footer.mustache, because #page's side
+    // padding differs per layout (48px on most pages, 0/57px next to an open course index).
+
+    .rbt-sitefooter-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem 1.5rem;
+    }
+
+    .rbt-footer-brand {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        color: #fff;
+
+        img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+
+        span {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        strong {
+            font-family: "Chewy", "Open Sans", sans-serif;
+            font-weight: 400;
+            font-size: 1.1rem;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        small {
+            font-size: .75rem;
+            opacity: .8;
+        }
+    }
+
+    .rbt-footer-copy p {
+        margin: 0;
+    }
+
+    a {
+        color: #fff;
+    }
+
+    @include media-breakpoint-down(sm) {
+        .rbt-sitefooter-inner {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+}
+
+// On phones Boost shows the footer popover content inline under the page. Keep those links
+// (support, privacy, log out) but make them read as part of the navy footer band.
+@include media-breakpoint-down(md) {
+    #page-footer.footer-popover {
+        background: darken($rbt-navy, 4%) !important;
+        color: rgba(255, 255, 255, .72);
+        font-size: .82rem;
+
+        .footer-section {
+            border-color: rgba(255, 255, 255, .1) !important;
+            padding: .75rem 1.25rem !important;
+        }
+
+        a,
+        .btn-link {
+            color: #fff;
+        }
+    }
+}
+
+// ---------- Login ----------
+body.pagelayout-login {
+    background: #fff;
+
+    #page {
+        background: #fff;
+    }
+
+    .rbt-sitefooter,
+    #page-footer {
+        display: none;
+    }
+
+    // Boost zeroes the side padding of #region-main-box; the login form needs it on phones.
+    .rbt-login #region-main-box.rbt-login-main-content {
+        padding: 2rem 1.5rem 1.5rem;
+
+        @include media-breakpoint-up(lg) {
+            padding: 3rem 2.5rem;
+        }
+    }
+}
+
+.rbt-login {
+    background: #fff;
+}
+
+.rbt-login-brand {
+    position: relative;
+    overflow: hidden;
+    background: $rbt-cream url([[pix:theme|pattern]]);
+    min-height: 0;
+
+    @include media-breakpoint-up(lg) {
+        min-height: 100vh;
+    }
+}
+
+.rbt-login-panel {
+    position: relative;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5rem 1.25rem 9.5rem;
+    text-align: center;
+
+    @include media-breakpoint-up(lg) {
+        justify-content: center;
+        padding: 6.5rem 3rem 16.5rem;
+    }
+}
+
+.rbt-login-panel-content {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+}
+
+.rbt-login-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+
+    @include media-breakpoint-up(lg) {
+        width: 112px;
+        height: 112px;
+    }
+}
+
+.rbt-login-wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: .35rem 0 1rem;
+}
+
+.rbt-login-wordmark-name {
+    font-family: "Chewy", "Open Sans", sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $rbt-navy;
+
+    @include media-breakpoint-up(lg) {
+        font-size: 1.9rem;
+    }
+}
+
+.rbt-login-wordmark-note {
+    font-size: .85rem;
+    font-weight: 600;
+    color: $rbt-red-ink;
+}
+
+.rbt-login-title {
+    font-size: 1.9rem;
+    margin: 0 0 .4rem;
+
+    @include media-breakpoint-up(lg) {
+        font-size: 2.75rem;
+    }
+}
+
+.rbt-login-subtitle {
+    color: $rbt-ink;
+    margin: 0;
+}
+
+.rbt-login-instructions {
+    margin-top: 1rem;
+    font-size: .9rem;
+    color: $rbt-ink;
+}
+
+.rbt-login-mascot {
+    position: absolute;
+    z-index: 2;
+    bottom: 20px;
+    left: 50%;
+    width: 110px;
+    height: auto;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 8px 16px rgba($rbt-navy, .18));
+
+    @include media-breakpoint-up(lg) {
+        width: 220px;
+        bottom: 34px;
+    }
+}
+
+// A stall: striped awning on top, counter below. Plain CSS, so both follow the brand colours.
+.rbt-login-awning {
+    --stripe: 36px;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    width: calc(var(--stripe) * 61); // An odd number, centred: both ends look the same at any width.
+    height: calc(var(--stripe) * 1.5);
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(90deg, $rbt-red 0 var(--stripe), #fff var(--stripe) calc(var(--stripe) * 2));
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(var(--stripe) + 1px) no-repeat,
+        radial-gradient(circle at 50% 0, #000 calc(var(--stripe) / 2 - .5px), transparent calc(var(--stripe) / 2)) 0 var(--stripe) / var(--stripe) calc(var(--stripe) / 2) repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(var(--stripe) + 1px) no-repeat,
+        radial-gradient(circle at 50% 0, #000 calc(var(--stripe) / 2 - .5px), transparent calc(var(--stripe) / 2)) 0 var(--stripe) / var(--stripe) calc(var(--stripe) / 2) repeat-x;
+
+    @include media-breakpoint-up(lg) {
+        --stripe: 56px;
+    }
+}
+
+.rbt-login-counter {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42px;
+    background: $rbt-navy;
+    border-top: 6px solid $rbt-accent;
+
+    @include media-breakpoint-up(lg) {
+        height: 56px;
+    }
+}
+
+.rbt-login-main {
+    display: flex;
+    background: #fff;
+    position: relative;
+    z-index: 3;
+
+    @include media-breakpoint-down(lg) {
+        margin-top: -24px;
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 -6px 18px rgba($rbt-navy, .06);
+    }
+}
+
+.rbt-login-main-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem 1.5rem;
+
+    @include media-breakpoint-up(lg) {
+        padding: 3rem 2.5rem;
+    }
+}
+
+.rbt-login-card {
+    width: 100%;
+    max-width: 420px;
+
+    @include media-breakpoint-up(lg) {
+        background: #fff;
+        border: 1px solid $rbt-line;
+        border-radius: 1rem;
+        box-shadow: $rbt-shadow-lg;
+        padding: 2rem;
+    }
+
+    .rb-login-forb-title {
+        font-size: 2rem;
+        margin: .25rem 0 .25rem;
+    }
+
+    .form-control {
+        min-height: 48px;
+    }
+
+    #loginbtn {
+        min-height: 48px;
+        font-size: 1rem;
+    }
+
+    .login-form a {
+        color: $rbt-red;
+        font-weight: 600;
+    }
+}
+
+// Login fields: the password field looks exactly like the username field. Moodle's own eye button
+// (core/togglesensitive: an input-group with a framed grey button) sits inside the field instead, the field keeps
+// the full width and all four rounded corners, and Chrome's blue autofill colour is replaced by the field colour.
+.rbt-login-card {
+    .login-input-wrapper {
+        position: relative;
+    }
+
+    .login-input-icon {
+        z-index: 6;
+        pointer-events: none;
+    }
+
+    .toggle-sensitive-wrapper.input-group {
+        display: block;
+        width: 100%;
+
+        > .form-control {
+            width: 100%;
+            padding-right: 3.25rem;
+            border-radius: 12px !important;
+        }
+    }
+
+    .toggle-sensitive-btn.btn {
+        position: absolute;
+        top: 50%;
+        right: .3rem;
+        z-index: 6;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: .6rem !important;
+        background: transparent;
+        color: $rbt-navy;
+        box-shadow: none;
+        transform: translateY(-50%);
+
+        .icon {
+            margin: 0;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: $rbt-red-soft;
+            color: $rbt-red;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $rbt-navy;
+            outline-offset: 1px;
+        }
+    }
+
+    .form-control:-webkit-autofill,
+    .form-control:-webkit-autofill:hover,
+    .form-control:-webkit-autofill:focus {
+        -webkit-text-fill-color: #27324A;
+        caret-color: #27324A;
+        -webkit-box-shadow: 0 0 0 1000px #F8F9FA inset;
+        transition: background-color 600000s 0s;
+    }
+
+    .form-control:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px #fff inset, 0 0 0 .25rem rgba($rbt-red, .25);
+    }
+}
+.rbt-login-note {
+    font-size: .9rem;
+    color: $rbt-ink;
+}
+
+// "No account yet? Create account" under the login form (local_ruangbelajar sign-up page).
+.rbt-login-signup {
+    margin: 1.25rem 0 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid $rbt-line;
+
+    .rbt-login-note {
+        margin-bottom: .6rem;
+    }
+}
+
+.btn.rbt-login-signupbtn {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid $rbt-navy;
+    border-radius: .75rem;
+    color: $rbt-navy;
+    background: #fff;
+    font-weight: 700;
+
+    &:hover,
+    &:focus {
+        background: $rbt-navy;
+        border-color: $rbt-navy;
+        color: #fff;
+    }
+}
+
+.rbt-login-copyright {
+    margin: 1.5rem 0 0;
+    font-size: .8rem;
+    color: $rbt-ink;
+}
+// ---------------------------------------------------------------------------
+// Phone fixes for Moodle's own pages.
+// ---------------------------------------------------------------------------
+
+// Teachers and admins also get the edit-mode switch: on a phone the bar is then wider than the
+// screen. Keep the logo, drop the word mark.
+@media (max-width: 419.98px) {
+    .navbar.fixed-top.rbt-navbar:has(.editmode-switch-form) .rbt-brand-text {
+        display: none;
+    }
+}
+
+// ---------- Phones: course index / blocks openers in the navbar ----------
+// Boost floats its drawer toggles over the bottom-left/right of the content on phones, where they covered text
+// and links. They are hidden there and replaced by navbar buttons (navbar.mustache + footer.mustache script).
+.rbt-navbar .rbt-drawerbtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    align-self: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: $rbt-navy;
+    background: transparent;
+
+    .icon {
+        margin: 0;
+    }
+
+    &:hover,
+    &:focus {
+        background: $rbt-red-soft;
+        color: $rbt-red;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .drawer-toggles .drawer-toggler {
+        display: none !important;
+    }
+}
+
+// Very narrow phones: an extra navbar button leaves no room for the brand name next to the logo.
+@media (max-width: 419.98px) {
+    .navbar.fixed-top.rbt-navbar:has(.rbt-drawerbtn) .rbt-brand-text {
+        display: none;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    // Boost pads the page by .5rem on phones while Bootstrap rows pull out by .75rem:
+    // admin setting rows and the course management grid ran 4px past the screen.
+    #adminsettings .row,
+    #course-category-listings.grid-start {
+        margin-left: -.5rem;
+        margin-right: -.5rem;
+    }
+
+    .tertiary-navigation .navitem {
+        max-width: 100%;
+        min-width: 0;
+
+        .dropdown-toggle,
+        .btn {
+            max-width: 100%;
+            white-space: normal;
+            text-align: left;
+        }
+    }
+
+    // Filter forms (admin user list): one field per line, never wider than the screen.
+    .d-flex.flex-wrap > .fitem {
+        max-width: 100%;
+        min-width: 0;
+
+        .form-control,
+        .form-select,
+        .custom-select {
+            max-width: 100%;
+        }
+    }
+}
+
+// Tertiary navigation (Assignment grading, Participants, ...) did not wrap: on phones and
+// tablets its items ran past the screen.
+.tertiary-navigation > .d-flex,
+.tertiary-navigation .row > .d-flex {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+}
+
+// The `.ms-0` helper on report pages cancels the left pull of the full-width border,
+// shifting the bar 8px past the right edge.
+.tertiary-navigation.full-width-bottom-border.ms-0 {
+    margin-left: -.5rem !important;
+}
+
+// Assignment grading table: scroll inside its box instead of widening the page.
+.path-mod-assign .box:has(> table#submissions) {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+// ---------- Course editing: make Moodle's drag & drop visible ----------
+// Sections and activities are already draggable in edit mode, but Moodle shows no handle and marks the drop
+// position with a 1px grey line. Add a grip, a clear red drop line and a dimmed "lifted" item.
+// (Bulk edit turns dragging off; footer.mustache shows a hint there instead.)
+$rbt-grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cg fill='%23172E55'%3E%3Ccircle cx='2' cy='2' r='1.6'/%3E%3Ccircle cx='8' cy='2' r='1.6'/%3E%3Ccircle cx='2' cy='8' r='1.6'/%3E%3Ccircle cx='8' cy='8' r='1.6'/%3E%3Ccircle cx='2' cy='14' r='1.6'/%3E%3Ccircle cx='8' cy='14' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+
+body.editing:not(.bulkenabled) .course-content {
+    .course-section-header.draggable::before {
+        content: '';
+        flex: 0 0 10px;
+        align-self: center;
+        width: 10px;
+        height: 16px;
+        margin-right: .65rem;
+        background: $rbt-grip no-repeat center;
+        opacity: .45;
+        transition: opacity .15s ease;
+    }
+
+    li.activity.draggable > .activity-item {
+        position: relative;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 6px;
+            width: 10px;
+            height: 16px;
+            margin-top: -8px;
+            background: $rbt-grip no-repeat center;
+            opacity: .35;
+            transition: opacity .15s ease;
+        }
+    }
+
+    .course-section-header.draggable:hover::before,
+    li.activity.draggable > .activity-item:hover::before {
+        opacity: 1;
+    }
+}
+
+body.dragging {
+    .course-content {
+        .dragging {
+            opacity: .45;
+            outline: 2px dashed $rbt-navy;
+            outline-offset: 2px;
+            border-radius: 12px;
+        }
+
+        // Section dropped after this section: red line in the gap below it.
+        li.section.dropready {
+            position: relative;
+
+            &.drop-down {
+                border-bottom: 0;
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    right: 0;
+                    bottom: -6px;
+                    left: 0;
+                    z-index: 5;
+                    height: 4px;
+                    border-radius: 4px;
+                    background: $rbt-red;
+                    box-shadow: 0 0 0 2px rgba($rbt-red, .18);
+                }
+            }
+        }
+
+        // Activity dropped above / below this activity.
+        li.activity.dropready {
+            position: relative;
+
+            &.drop-up,
+            &.drop-down {
+                margin-top: 0;
+                margin-bottom: 0;
+                border-top: 0;
+                border-bottom: 0;
+            }
+
+            &.drop-up::after,
+            &.drop-down::after {
+                content: '';
+                position: absolute;
+                right: 0;
+                left: 0;
+                z-index: 5;
+                height: 4px;
+                border-radius: 4px;
+                background: $rbt-red;
+                box-shadow: 0 0 0 2px rgba($rbt-red, .18);
+            }
+
+            &.drop-up::after {
+                top: -3px;
+            }
+
+            &.drop-down::after {
+                bottom: -3px;
+            }
+        }
+
+        // Activity dropped on a section header (goes first in that section), or into an empty section.
+        .course-section-header.drop-zone {
+            margin-top: 0;
+            border: 0;
+            border-radius: 12px;
+            background: $rbt-red-soft;
+            outline: 2px dashed $rbt-red;
+            outline-offset: -2px;
+        }
+
+        [data-for="sectioninfo"].drop-down {
+            margin-top: 0;
+            border-bottom: 4px solid $rbt-red;
+            border-radius: 4px;
+        }
+    }
+
+    // Course index (sidebar) while dragging there.
+    .courseindex {
+        .drop-up {
+            border-top: 3px solid $rbt-red;
+        }
+
+        .drop-down {
+            border-bottom: 3px solid $rbt-red;
+        }
+
+        .drop-zone {
+            border: 2px dashed $rbt-red;
+            background: $rbt-red-soft;
+        }
+    }
+}
+
+// Course index items are draggable in edit mode: same grip on hover.
+body.editing:not(.bulkenabled) .courseindex .courseindex-item.draggable:hover {
+    background-image: $rbt-grip;
+    background-repeat: no-repeat;
+    background-position: right .5rem center;
+}
+
+// Bulk edit: why the items can no longer be dragged (footer.mustache).
+.rbt-bulkhint {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 1rem;
+    padding: .65rem 1rem;
+    border-radius: 12px;
+    background: #EEF2F8;
+    color: $rbt-navy;
+    font-size: .9rem;
+
+    &::before {
+        content: '';
+        flex: 0 0 10px;
+        width: 10px;
+        height: 16px;
+        background: $rbt-grip no-repeat center;
+    }
+}
+
+// ---------- Log out: "Yakin mau keluar?" dialog and the goodbye card (theme_ruangbelajar/logout) ----------
+.rbt-logout {
+    width: min(92vw, 400px);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fff;
+    color: $rbt-navy;
+    box-shadow: 0 24px 60px rgba($rbt-navy, .28);
+
+    &::backdrop {
+        background: rgba($rbt-navy, .55);
+    }
+
+    &[open] {
+        animation: rbt-pop .22s ease-out;
+    }
+}
+
+.rbt-logout-art {
+    display: flex;
+    justify-content: center;
+    padding-top: 1.5rem;
+    background: $rbt-cream url([[pix:theme|pattern]]);
+    border-bottom: 4px solid $rbt-red;
+
+    img {
+        width: 132px;
+        height: auto;
+        margin-bottom: -2px;
+    }
+}
+
+.rbt-logout-content {
+    padding: 1.25rem 1.5rem 1.5rem;
+    text-align: center;
+}
+
+.rbt-logout-title {
+    font-size: 1.6rem;
+    margin: 0 0 .4rem;
+    color: $rbt-navy;
+}
+
+.rbt-logout-body {
+    margin: 0 0 1.25rem;
+    color: $rbt-ink;
+}
+
+.rbt-logout-actions {
+    display: flex;
+    gap: .75rem;
+
+    .btn {
+        flex: 1 1 0;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+}
+
+.rbt-bye {
+    position: fixed;
+    z-index: 1080;
+    top: 1rem;
+    left: 50%;
+    width: min(92vw, 380px);
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .65rem .65rem .65rem .75rem;
+    border-radius: 16px;
+    border-left: 5px solid $rbt-red;
+    background: #fff;
+    color: $rbt-navy;
+    box-shadow: 0 12px 32px rgba($rbt-navy, .22);
+    opacity: 0;
+    transform: translate(-50%, -12px);
+    transition: opacity .25s ease, transform .25s ease;
+
+    &.is-shown {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rbt-bye-mascot {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: $rbt-cream;
+}
+
+.rbt-bye-text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+
+    strong {
+        font-family: "Chewy", "Open Sans", sans-serif;
+        font-weight: 400;
+        font-size: 1.15rem;
+        letter-spacing: .02em;
+    }
+
+    span {
+        color: $rbt-ink;
+        font-size: .9rem;
+    }
+}
+
+.rbt-bye-close {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: $rbt-ink;
+
+    &:hover,
+    &:focus-visible {
+        background: $rbt-red-soft;
+        color: $rbt-red;
+    }
+}
+
+@keyframes rbt-pop {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rbt-logout[open] {
+        animation: none;
+    }
+
+    .rbt-bye {
+        transition: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Floating navigation.
+// Kept light: only transform and opacity animate, the scrolled state (phone shadow, page rails) comes from an
+// IntersectionObserver (footer.mustache), the reading line and the ring of "Kembali ke atas" are CSS scroll-driven animations
+// (no JavaScript; browsers without them simply show no line), no blur, no images (the dots are a CSS gradient).
+// ---------------------------------------------------------------------------
+:root {
+    // Where page rails (Panel Trainer tabs, Pantau Progres filters) stick: under the bar, or under the capsule.
+    --rb-navtop: #{$navbar-height};
+}
+
+html {
+    scroll-padding-top: calc(var(--rb-navtop) + 1rem);
+}
+
+.rbt-scrollmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 8px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.rbt-scrollmark-far {
+    top: 100vh;
+    height: 1px;
+}
+
+.navbar.fixed-top.rbt-navbar > .container-fluid {
+    position: relative;
+    isolation: isolate;
+}
+
+// Reading line: brand colour to accent colour, revealed with the scroll position of the page.
+// It grows by clipping (clip-path with round ends), not by scaleX: a stretched line flattens its rounded ends,
+// so the front of the line would look cut off. Still CSS only; the strip is 3px tall, so it is cheap to paint.
+@supports (animation-timeline: scroll()) {
+    .navbar.fixed-top.rbt-navbar > .container-fluid::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, $rbt-red, $rbt-accent);
+        clip-path: inset(0 100% 0 0 round 999px);
+        pointer-events: none;
+        animation: rbt-reading linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes rbt-reading {
+    to {
+        clip-path: inset(0 0 0 0 round 999px);
+    }
+}
+
+// Desktop: the bar is a white capsule floating 14px below the top of the window, from the first paint.
+// Pure CSS, so nothing changes shape after loading. It ends 68px from the top.
+$rbt-capsule-space: 76px;
+
+@include media-breakpoint-up(lg) {
+    :root {
+        --rb-navtop: #{$rbt-capsule-space};
+    }
+
+    // The page and everything that sticks under the navigation start below the capsule instead of below a 60px bar.
+    #page.drawers {
+        margin-top: $rbt-capsule-space;
+        min-height: calc(100vh - #{$rbt-capsule-space});
+    }
+
+    .drawer.drawer-left,
+    .drawer.drawer-right,
+    .hasstickyfooter .drawer.drawer-left,
+    .hasstickyfooter .drawer.drawer-right,
+    .pagelayout-standard .drawer.drawer-left,
+    .pagelayout-standard .drawer.drawer-right,
+    body.limitedwidth .drawer.drawer-left,
+    body.limitedwidth .drawer.drawer-right,
+    [data-region="right-hand-drawer"].drawer {
+        top: $rbt-capsule-space;
+        height: calc(100vh - #{$rbt-capsule-space});
+    }
+
+    // Ruang Belajar banner: a card, like the one of Panel Trainer.
+    .rb-hero {
+        margin-top: 1.25rem;
+        border-radius: 28px;
+    }
+
+    // The panels no longer touch the navigation: round their free top corner.
+    .pagelayout-standard .drawer.drawer-left,
+    body.limitedwidth .drawer.drawer-left,
+    .drawer.drawer-left {
+        border-top-right-radius: 16px;
+    }
+
+    .pagelayout-standard .drawer.drawer-right,
+    body.limitedwidth .drawer.drawer-right,
+    .drawer.drawer-right {
+        border-top-left-radius: 16px;
+    }
+
+    .drawer-toggles .drawer-toggler,
+    .pagelayout-standard .drawer-toggles .drawer-toggler,
+    body.limitedwidth .drawer-toggles .drawer-toggler {
+        top: calc(#{$rbt-capsule-space} + 1rem);
+    }
+
+    #quiz-timer-wrapper,
+    .path-mod-assign .gradingtable thead tr,
+    .path-grade-report-grader .gradeparent tr.heading {
+        top: $rbt-capsule-space;
+    }
+
+    .navbar.fixed-top.rbt-navbar {
+        background-color: transparent !important;
+        border-top-color: transparent;
+        border-bottom-color: transparent;
+        box-shadow: none;
+        pointer-events: none;
+
+        > .container-fluid {
+            width: calc(100% - 32px);
+            max-width: 1180px;
+            height: 54px;
+            margin: 0 auto;
+            padding: 0 .5rem 0 .75rem;
+            border: 1px solid $rbt-line;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 10px 28px rgba($rbt-navy, .12), 0 1px 2px rgba($rbt-navy, .06);
+            pointer-events: auto;
+            transform: translateY(11px);
+
+            // Dots, very faint, at the right end of the capsule, fading out to the left.
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                z-index: -1;
+                width: 260px;
+                border-radius: 0 999px 999px 0;
+                pointer-events: none;
+                opacity: .8;
+                background: radial-gradient($rbt-cream 2px, transparent 2.5px) 0 0 / 14px 14px;
+                -webkit-mask-image: linear-gradient(90deg, transparent, #000 75%);
+                mask-image: linear-gradient(90deg, transparent, #000 75%);
+            }
+
+            // Inside the capsule (3px above its edge), fading in from the rounded ends instead of a hard start.
+            &::after {
+                left: 22px;
+                right: 22px;
+                bottom: 4px;
+                -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+            }
+        }
+
+        .rbt-brand {
+            margin-right: 1rem !important;
+        }
+
+        // Not logged in: keep the "Masuk" link clear of the rounded end.
+        .usermenu .login {
+            padding-right: 1rem;
+        }
+
+        .rbt-brand-text {
+            display: none;
+        }
+
+        .rbt-brand-logo {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    // Menu items (Moodle 5.3 .mds-nav-pill): the current page is a navy pill.
+    .navbar.fixed-top.rbt-navbar .primary-navigation .mds-nav-pill {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 .9rem;
+        border-radius: 999px;
+        background: transparent;
+        color: $rbt-navy;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background: $rbt-red-soft;
+            color: $rbt-red;
+        }
+    }
+
+    .navbar.fixed-top.rbt-navbar .primary-navigation .mds-nav-pill--selected,
+    .navbar.fixed-top.rbt-navbar .primary-navigation .mds-nav-pill--selected:hover {
+        background: $rbt-navy;
+        color: #fff;
+    }
+}
+
+// No dots on menu items: Moodle 5.3 marks the current one with a small indicator, the navy pill is enough.
+.navbar.fixed-top.rbt-navbar .mds-nav-pill__indicator {
+    display: none;
+}
+
+// Phones and tablets: the bar hides while scrolling down and comes back on the way up (footer.mustache).
+@include media-breakpoint-down(lg) {
+    .navbar.fixed-top.rbt-navbar {
+        transition: transform .2s ease;
+    }
+
+    body.rb-scrolled .navbar.fixed-top.rbt-navbar {
+        box-shadow: 0 6px 16px rgba($rbt-navy, .10);
+    }
+
+    body.rb-navhide .navbar.fixed-top.rbt-navbar {
+        transform: translateY(-100%);
+    }
+}
+
+// "Kembali ke atas": round button above the help button, with a red ring that fills as the page is read.
+.rbt-totop {
+    position: fixed;
+    right: calc(2rem - 6px);
+    bottom: calc(2rem + 44px);
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: $rbt-navy;
+    box-shadow: 0 6px 18px rgba($rbt-navy, .16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(.9);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+
+    svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+        pointer-events: none;
+    }
+
+    circle {
+        fill: none;
+        stroke-width: 2.5;
+    }
+
+    .rbt-totop-track {
+        stroke: $rbt-line;
+    }
+
+    .rbt-totop-ring {
+        stroke: $rbt-red;
+        stroke-linecap: round;
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+    }
+
+    .fa {
+        position: relative;
+        font-size: 1rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: $rbt-red;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $rbt-navy;
+        outline-offset: 3px;
+    }
+}
+
+body.rbt-scrolled-far .rbt-totop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .2s ease, transform .2s ease, visibility 0s;
+}
+
+@supports (animation-timeline: scroll()) {
+    .rbt-totop .rbt-totop-ring {
+        animation: rbt-ring linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes rbt-ring {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+// Phones: Boost shows no help button there, so the button takes the corner.
+@include media-breakpoint-down(md) {
+    .rbt-totop {
+        right: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+// Activity pages: keep clear of the Sebelumnya / Tandai selesai / Selanjutnya bar at the bottom.
+body.rbt-docked-footer .rbt-totop {
+    bottom: calc(2rem + 76px);
+}
+
+@include media-breakpoint-down(md) {
+    body.rbt-docked-footer .rbt-totop {
+        bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar.fixed-top.rbt-navbar,
+    .rbt-totop,
+    body.rbt-scrolled-far .rbt-totop {
+        transition: none;
+    }
+}
+
+// Eye button on the right of password fields (footer.mustache script), e.g. "Ubah kata sandi".
+.rbt-pwfield {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+
+    > input {
+        padding-right: 2.75rem;
+    }
+}
+
+.rbt-pweye {
+    position: absolute;
+    top: 50%;
+    right: .25rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: .5rem;
+    background: transparent;
+    color: $rbt-navy;
+    transform: translateY(-50%);
+
+    &:hover,
+    &:focus-visible {
+        background: $rbt-red-soft;
+        color: $rbt-red;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $rbt-navy;
+        outline-offset: 1px;
+    }
+}

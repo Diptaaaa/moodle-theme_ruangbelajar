@@ -1,0 +1,1384 @@
+// =====================================================================
+// Quiz and assignment pages.
+// Compiled after ruangbelajar.scss, so the $rbt-* variables are available.
+// =====================================================================
+
+$rbt-green: #1E7A47;
+$rbt-green-soft: #E3F4EA;
+$rbt-amber-soft: #FDF3D3;
+$rbt-amber-ink: #7A5600;
+
+// ---------- Shared: chips and outline button ----------
+.rbt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.rbt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .85rem;
+    border-radius: 999px;
+    background: $rbt-page;
+    border: 1px solid $rbt-line;
+    color: $rbt-navy;
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    .fa {
+        color: $rbt-red;
+    }
+}
+
+.rbt-chip-green {
+    background: $rbt-green-soft;
+    border-color: #BFE5CD;
+    color: $rbt-green;
+
+    .fa {
+        color: $rbt-green;
+    }
+}
+
+.rbt-chip-red {
+    background: $rbt-danger-soft;
+    border-color: $rbt-danger-line;
+    color: $rbt-danger-ink;
+
+    .fa {
+        color: $rbt-danger-ink;
+    }
+}
+
+.rbt-chip-amber {
+    background: $rbt-amber-soft;
+    border-color: #F2DB92;
+    color: $rbt-amber-ink;
+
+    .fa {
+        color: $rbt-amber-ink;
+    }
+}
+
+.rbt-chip-grey {
+    background: #EFF0F2;
+    border-color: #E1E3E8;
+    color: $rbt-ink;
+
+    .fa {
+        color: $rbt-ink;
+    }
+}
+
+.rbt-chip-navy {
+    background: $rbt-navy;
+    border-color: $rbt-navy;
+    color: #fff;
+
+    .fa {
+        color: $rbt-gold;
+    }
+}
+
+.btn.rbt-btn-outline {
+    border: 2px solid $rbt-navy;
+    color: $rbt-navy;
+    background: transparent;
+    border-radius: 999px;
+    font-weight: 700;
+
+    &:hover,
+    &:focus {
+        background: $rbt-navy;
+        color: #fff;
+    }
+}
+
+// Numbered steps in activity descriptions (e.g. assignment instructions): red number circles.
+.activity-description ol,
+#intro ol {
+    counter-reset: rbt-step;
+    list-style: none;
+    padding-left: 0;
+
+    > li {
+        counter-increment: rbt-step;
+        position: relative;
+        padding: .3rem 0 .3rem 2.4rem;
+
+        &::before {
+            content: counter(rbt-step);
+            position: absolute;
+            left: 0;
+            top: .2rem;
+            width: 1.7rem;
+            height: 1.7rem;
+            border-radius: 50%;
+            background: $rbt-red;
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+// ---------- Quiz: front page ----------
+.rbt-quiz-intro {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5rem;
+    background: #fff;
+    border: 1px solid $rbt-line;
+    border-radius: 20px;
+    padding: 1.75rem 1.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: $rbt-shadow-lg;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 6px;
+        background: $rbt-red;
+    }
+}
+
+.rbt-quiz-intro-main {
+    flex: 1;
+    min-width: 0;
+
+    .rb-eyebrow {
+        display: block;
+        margin-bottom: .75rem;
+    }
+}
+
+.rbt-quiz-rules-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $rbt-navy;
+    margin: .5rem 0 .5rem;
+}
+
+.rbt-quiz-rules {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+
+    li {
+        position: relative;
+        padding: .25rem 0 .25rem 1.6rem;
+        color: $body-color;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: .15rem;
+            top: .55rem;
+            width: .75rem;
+            height: .4rem;
+            border-left: 2px solid $rbt-green;
+            border-bottom: 2px solid $rbt-green;
+            transform: rotate(-45deg);
+        }
+    }
+}
+
+.rbt-quiz-used {
+    font-size: .9rem;
+    color: $rbt-ink;
+    margin-bottom: 1rem;
+}
+
+// Boost fixes the quiz start pop-up at 600px, which also wins over its own full-screen mode
+// on small screens (below 768px): the dialog then sticks to the left and is cut off on phones.
+.moodle-dialogue-base .moodle-dialogue.mod_quiz_preflight_popup.moodle-dialogue-fullscreen {
+    width: auto;
+
+    .moodle-dialogue-wrap {
+        width: auto;
+    }
+}
+
+.rbt-quiz-start {
+    // The time-limit confirmation form only shows in Moodle's pop-up (it is moved there on click).
+    #mod_quiz_preflight_form {
+        display: none;
+    }
+
+    .singlebutton,
+    form {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .btn {
+        min-height: 52px;
+        padding: .75rem 2.4rem;
+        border-radius: 999px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba($rbt-red, .28);
+    }
+}
+
+.rbt-quiz-mascot {
+    width: 150px;
+    height: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(0 8px 14px rgba($rbt-navy, .18));
+}
+
+// Attempts table and grade line under the card.
+.path-mod-quiz {
+    .generaltable.quizattemptsummary,
+    .quizattemptsummary,
+    .quizsummaryofattempt,
+    .quizreviewsummary {
+        background: #fff;
+        border: 1px solid $rbt-line;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: $rbt-shadow;
+
+        th {
+            color: $rbt-navy;
+            background: $rbt-page;
+        }
+
+        th,
+        td {
+            border-color: #F1ECE3;
+            padding: .75rem 1rem;
+        }
+    }
+
+    #feedback h3,
+    .quizattempt h3 {
+        color: $rbt-navy;
+    }
+}
+
+// The "Kembali" button row on attempt/summary pages is a Bootstrap .row without a container: no negative margins.
+.path-mod-quiz .tertiary-navigation > .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+// ---------- Quiz: attempt page ----------
+.rbt-quiz-progress {
+    background: #fff;
+    border: 1px solid $rbt-line;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: $rbt-shadow;
+}
+
+.rbt-quiz-progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.rb-quiz-progress-label {
+    font-weight: 700;
+    color: $rbt-navy;
+    font-size: 1.05rem;
+}
+
+.rbt-quiz-progress-timer #quiz-timer-wrapper {
+    margin: 0 !important;
+}
+
+// Timer pill on every quiz page (attempt header and summary page).
+.path-mod-quiz {
+    #quiz-timer-wrapper {
+        align-items: center;
+        justify-content: flex-end;
+        gap: .35rem;
+    }
+
+    #quiz-timer {
+        margin: 0 !important;
+        border: 0;
+        border-radius: 999px;
+        background: $rbt-red-soft;
+        color: $rbt-red;
+        font-weight: 700;
+        padding: .35rem 1rem !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #toggle-timer {
+        border-radius: 999px;
+        background: transparent;
+        border: 0;
+        color: $rbt-ink;
+        font-size: .8rem;
+    }
+}
+
+.rb-quiz-progressbar {
+    height: 8px;
+    border-radius: 999px;
+    background: #F3E7D3;
+    overflow: hidden;
+    margin: .8rem 0 .9rem;
+
+    span {
+        display: block;
+        height: 100%;
+        background: $rbt-red;
+        border-radius: 999px;
+        transition: width .3s ease;
+    }
+}
+
+// Question navigator: inline one in the header and Moodle's own one in the right drawer.
+.rbt-qnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.rbt-qnav .qnbutton.rbt-qn,
+.path-mod-quiz #mod_quiz_navblock .qn_buttons .qnbutton {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid $rbt-line;
+    background: #fff;
+    color: $rbt-navy;
+    font-weight: 700;
+    font-size: .9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-decoration: none;
+    box-shadow: none;
+
+    .thispageholder,
+    .trafficlight {
+        display: none;
+    }
+
+    &:hover,
+    &:focus {
+        border-color: $rbt-navy;
+        text-decoration: none;
+    }
+
+    // Answered (the block drawer tints .trafficlight too; it is hidden, so the button itself carries the state).
+    &.answersaved,
+    &.complete,
+    &.correct {
+        background: $rbt-navy;
+        border-color: $rbt-navy;
+        color: #fff;
+    }
+
+    &.incorrect,
+    &.notanswered {
+        background: $rbt-danger-soft;
+        border-color: $rbt-danger-line;
+        color: $rbt-danger-ink;
+    }
+
+    &.thispage {
+        border-color: $rbt-red;
+        box-shadow: 0 0 0 3px rgba($rbt-red, .2);
+    }
+
+    &.flagged::after {
+        content: "";
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: $rbt-gold;
+        border: 2px solid #fff;
+    }
+}
+
+.path-mod-quiz #mod_quiz_navblock .othernav a {
+    font-weight: 700;
+}
+
+.path-mod-quiz #mod_quiz_navblock .qn_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+// With the block drawer open on a wide screen the drawer already lists the questions.
+@include media-breakpoint-up(lg) {
+    #page.show-drawer-right .rbt-qnav {
+        display: none;
+    }
+}
+
+// Question card (attempt, summary and review).
+.path-mod-quiz .que {
+    display: block;
+    background: #fff;
+    border: 1px solid $rbt-line;
+    border-radius: 18px;
+    padding: 1.5rem;
+    margin: 0 0 1.25rem;
+    box-shadow: $rbt-shadow;
+
+    .info {
+        float: none;
+        width: auto;
+        min-height: 0;
+        margin: 0 0 1rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem 1rem;
+
+        .no {
+            margin: 0;
+            padding: .25rem .85rem;
+            border-radius: 999px;
+            background: $rbt-navy;
+            color: #fff;
+            font-size: .85rem;
+            font-weight: 700;
+
+            .qno {
+                font-size: inherit;
+                font-weight: inherit;
+            }
+        }
+
+        .state,
+        .grade {
+            margin: 0;
+            font-size: .8rem;
+            color: $rbt-ink;
+        }
+
+        .questionflag {
+            margin-left: auto;
+            font-size: .8rem;
+        }
+
+        .editquestion {
+            font-size: .8rem;
+        }
+    }
+
+    .content {
+        margin: 0;
+    }
+
+    .formulation {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        color: inherit;
+    }
+
+    .qtext {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: $rbt-navy;
+        margin-bottom: 1.25rem;
+    }
+
+    .ablock {
+        margin: 0;
+        padding: 0;
+    }
+
+    .answer > div {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        min-height: 56px;
+        margin: 0 0 .65rem;
+        padding: .75rem 1rem;
+        border: 2px solid $rbt-line;
+        border-radius: 14px;
+        background: #fff;
+        cursor: pointer;
+        transition: border-color .15s ease, background-color .15s ease;
+
+        &:hover {
+            border-color: #D6CCBC;
+            background: #FFFCF7;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            accent-color: $rbt-red;
+            width: 1.2rem;
+            height: 1.2rem;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        [data-region="answer-label"] {
+            flex: 1;
+            align-items: baseline;
+        }
+
+        .answernumber {
+            font-weight: 700;
+            color: $rbt-navy;
+            min-width: 1.4rem;
+        }
+
+        &:has(input:checked) {
+            border-color: $rbt-red;
+            background: $rbt-red-soft;
+        }
+
+        // Review: right and wrong answers (win over the "selected" look above).
+        &.correct,
+        &.correct:has(input:checked) {
+            border-color: #5DBE8A;
+            background: $rbt-green-soft;
+        }
+
+        &.incorrect,
+        &.incorrect:has(input:checked) {
+            border-color: mix($rbt-danger, #fff, 50%);
+            background: $rbt-danger-soft;
+        }
+
+        // Review pages show the answers read-only.
+        &:has(input:disabled) {
+            cursor: default;
+        }
+
+        .icon {
+            margin-left: auto;
+        }
+    }
+
+    .qtype_multichoice_clearchoice a {
+        font-size: .85rem;
+    }
+
+    // "Pembahasan" and the right answer after the attempt.
+    .outcome,
+    .comment {
+        background: #FFF8E6;
+        border: 1px solid #F2DB92;
+        border-radius: 14px;
+        color: #3D2E00;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+    }
+
+    .generalfeedback,
+    .rightanswer {
+        margin: .35rem 0 0;
+    }
+
+    &.correct .info .state {
+        color: $rbt-green;
+        font-weight: 700;
+    }
+
+    &.incorrect .info .state,
+    &.notanswered .info .state {
+        color: $rbt-danger-ink;
+        font-weight: 700;
+    }
+}
+
+// Previous / next buttons.
+.path-mod-quiz #responseform .submitbtns,
+.path-mod-quiz .submitbtns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .5rem;
+
+    .btn,
+    input[type="submit"] {
+        min-height: 48px;
+        padding: .6rem 1.6rem;
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    .mod_quiz-next-nav {
+        margin-left: auto;
+    }
+
+    .btn-secondary {
+        background: transparent;
+        border: 2px solid $rbt-navy;
+        color: $rbt-navy;
+
+        &:hover,
+        &:focus {
+            background: $rbt-navy;
+            color: #fff;
+        }
+    }
+}
+
+// Summary page before submitting ("Rangkuman hasil pengerjaan kuis").
+#page-mod-quiz-summary {
+    // The quiz name is already the page title.
+    [role="main"] > h2 {
+        display: none;
+    }
+
+    [role="main"] > h3 {
+        color: $rbt-navy;
+        font-size: 1.3rem;
+        margin-bottom: .75rem;
+    }
+
+    .quizsummaryofattempt {
+        .quizsummaryheading {
+            display: none;
+        }
+
+        tr.answersaved td.c1,
+        tr.complete td.c1 {
+            color: $rbt-green;
+            font-weight: 700;
+        }
+
+        tr.notyetanswered td.c1,
+        tr.invalidanswer td.c1 {
+            color: $rbt-danger-ink;
+            font-weight: 700;
+        }
+
+        td.c0 a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: $rbt-page;
+            border: 2px solid $rbt-line;
+            font-weight: 700;
+            color: $rbt-navy;
+            text-decoration: none;
+        }
+    }
+
+    .submitbtns {
+        display: block;
+        text-align: center;
+        color: $rbt-ink;
+        margin: 1rem 0;
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: .75rem;
+        }
+
+        .btn {
+            min-height: 48px;
+            border-radius: 999px;
+            padding: .65rem 2rem;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            box-shadow: 0 8px 18px rgba($rbt-red, .25);
+        }
+    }
+
+    #quiz-timer-wrapper {
+        justify-content: center;
+    }
+}
+
+// ---------- Quiz: result ----------
+.rbt-quiz-result {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    background: #fff;
+    border: 1px solid $rbt-line;
+    border-radius: 24px;
+    padding: 1.75rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: $rbt-shadow-lg;
+
+    &.is-passed {
+        background: linear-gradient(135deg, #fff 55%, #FFF4E0);
+    }
+}
+
+.rbt-quiz-result-score {
+    position: relative;
+    width: 150px;
+    height: 150px;
+}
+
+.rbt-ring {
+    width: 150px;
+    height: 150px;
+    transform: rotate(-90deg);
+
+    circle {
+        fill: none;
+        stroke-width: 10;
+    }
+
+    .rbt-ring-track {
+        stroke: #F3E7D3;
+    }
+
+    .rbt-ring-value {
+        stroke: $rbt-red;
+        stroke-linecap: round;
+    }
+
+    .is-failed & .rbt-ring-value {
+        stroke: #E0A800;
+    }
+
+    .is-neutral & .rbt-ring-value {
+        stroke: $rbt-navy;
+    }
+}
+
+.rbt-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+
+    strong {
+        font-family: "Chewy", $font-family-sans-serif;
+        font-weight: 400;
+        font-size: 3rem;
+        color: $rbt-navy;
+    }
+
+    span {
+        color: $rbt-ink;
+        font-size: .85rem;
+        margin-top: .25rem;
+    }
+}
+
+.rbt-quiz-result-title {
+    font-size: 1.9rem;
+    line-height: 1.15;
+    color: $rbt-red;
+    margin: 0 0 .25rem;
+
+    .is-failed & {
+        color: $rbt-navy;
+    }
+}
+
+.rbt-quiz-result-sub {
+    color: $rbt-ink;
+    margin: 0 0 .9rem;
+}
+
+.rbt-quiz-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+
+    .btn {
+        min-height: 44px;
+        padding: .5rem 1.1rem;
+        font-size: .92rem;
+        border-radius: 999px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+    }
+}
+
+.rbt-quiz-result-mascot {
+    width: 130px;
+    height: auto;
+    filter: drop-shadow(0 8px 14px rgba($rbt-navy, .18));
+
+    .is-failed & {
+        filter: grayscale(.35) drop-shadow(0 8px 14px rgba($rbt-navy, .18));
+    }
+}
+
+// Confetti in brand colours (passed only), falls once.
+$rbt-confetti-colours: $rbt-red, $rbt-gold, $rbt-navy, mix($rbt-red, #fff, 50%), $rbt-cream;
+
+.rbt-confetti {
+    position: absolute;
+    top: -12px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: rbt-confetti-fall 2.8s ease-in forwards;
+}
+
+@for $i from 1 through 14 {
+    .rbt-confetti-#{$i} {
+        left: percentage(((($i * 37) % 97) + 1) / 100);
+        background: nth($rbt-confetti-colours, ($i % 5) + 1);
+        transform: rotate(#{($i * 47) % 360}deg);
+        animation-delay: #{($i % 7) * .12}s;
+    }
+}
+
+@keyframes rbt-confetti-fall {
+    0% {
+        opacity: 1;
+        translate: 0 0;
+    }
+    100% {
+        opacity: 0;
+        translate: 0 260px;
+        rotate: 220deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rbt-confetti {
+        animation: none;
+        top: 8px;
+        opacity: .8;
+    }
+}
+
+// ---------- Question bank (question/edit.php, "Bank soal") ----------
+// The table's columns can be resized and together are often wider than the page: scroll the table area itself
+// instead of the whole page.
+.question_table,
+#question_table {
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: thin;
+}
+
+// Filter footer ("Tambah kondisi · Tampilkan semua · Hapus filter · Terapkan filter"): wrap on narrow screens.
+.filter-group > .d-flex {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+}
+
+// "Dengan yang terpilih" bar: borderless icon buttons (they are disabled until questions are selected, and Bootstrap
+// has no disabled border colour for a plain .btn, so it fell back to the text colour).
+.bulkactions {
+    #bulkactionsui-container > span {
+        margin-right: .75rem;
+        font-weight: 700;
+        color: $rbt-navy;
+        white-space: nowrap;
+    }
+
+    .actions {
+        gap: .25rem;
+    }
+
+    .btn {
+        --bs-btn-disabled-border-color: transparent;
+        border-color: transparent;
+        border-radius: 12px;
+        color: $rbt-navy;
+        font-size: .9rem;
+        padding: .25rem .75rem;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: $rbt-red-soft;
+            color: $rbt-red;
+        }
+
+        &:disabled {
+            opacity: .45;
+        }
+    }
+}
+
+// ---------- Assignment ----------
+.rbt-assign-status {
+    margin-bottom: 1rem;
+}
+
+.path-mod-assign {
+    [role="main"] > .container-fluid .singlebutton .btn-primary,
+    [role="main"] > .container-fluid .btn-primary {
+        min-height: 48px;
+        padding: .65rem 1.6rem;
+        border-radius: 999px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba($rbt-red, .22);
+    }
+
+    .submissionstatustable {
+        background: #fff;
+        border: 1px solid $rbt-line;
+        border-radius: 18px;
+        padding: 1.25rem 1.5rem .5rem;
+        box-shadow: $rbt-shadow;
+        margin-bottom: 1.5rem;
+
+        > h3 {
+            font-size: 1.15rem;
+            color: $rbt-navy;
+            margin-bottom: .25rem;
+        }
+
+        .submissionsummarytable {
+            padding-top: .5rem !important;
+        }
+
+        table.generaltable {
+            margin: 0;
+            border: 0 !important;
+
+            > tbody,
+            > thead {
+                border: 0 !important;
+            }
+
+            > tbody > tr > * {
+                background: transparent !important;
+                box-shadow: none !important;
+                border: 0;
+                border-bottom: 1px solid #F1ECE3;
+                padding: .8rem .5rem;
+            }
+
+            > tbody > tr:last-child > * {
+                border-bottom: 0;
+            }
+
+            th {
+                width: 35%;
+                color: $rbt-ink;
+                font-weight: 600;
+            }
+        }
+
+        // Status cells become soft pills.
+        td.submissionstatussubmitted,
+        td.submissiongraded,
+        td.earlysubmission,
+        td.submissionstatusdraft,
+        td.submissionnotgraded,
+        td.overdue,
+        td.latesubmission,
+        td.timeremaining {
+            font-weight: 700;
+        }
+
+        td.submissionstatussubmitted,
+        td.submissiongraded,
+        td.earlysubmission {
+            color: $rbt-green;
+        }
+
+        td.submissionstatusdraft,
+        td.timeremaining {
+            color: $rbt-amber-ink;
+        }
+
+        td.overdue,
+        td.latesubmission {
+            color: $rbt-danger-ink;
+        }
+
+        td.submissionnotgraded {
+            color: $rbt-ink;
+        }
+    }
+
+    .feedback {
+        background: #fff;
+        border: 1px solid $rbt-line;
+        border-radius: 18px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: $rbt-shadow;
+
+        h3 {
+            color: $rbt-navy;
+            font-size: 1.15rem;
+        }
+    }
+
+    // Edit submission: the form as a card, a big drop area for files.
+    .mform {
+        .collapsible-actions {
+            display: none;
+        }
+
+        fieldset#id_submissionheader {
+            background: #fff;
+            border: 1px solid $rbt-line;
+            border-radius: 18px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: $rbt-shadow;
+        }
+    }
+
+    .filemanager {
+        .fp-navbar {
+            border-radius: 12px 12px 0 0;
+            border-color: $rbt-line;
+            background: $rbt-page;
+        }
+
+        .filemanager-container {
+            border: 2px dashed rgba($rbt-red, .35);
+            border-radius: 0 0 16px 16px;
+            background: #FFFCF7;
+            min-height: 170px;
+        }
+
+        .fm-empty-container {
+            border: 0;
+            background: transparent;
+        }
+
+        .dndupload-message {
+            font-size: 1rem;
+            font-weight: 600;
+            color: $rbt-navy;
+            text-align: center;
+        }
+
+        .dndupload-arrow {
+            background: none;
+            color: $rbt-red;
+        }
+
+        &.fm-maxfiles .fp-btn-add,
+        .fp-restrictions {
+            color: $rbt-ink;
+        }
+    }
+
+    #fgroup_id_buttonar .btn,
+    #fgroup_id_buttonar input[type="submit"] {
+        min-height: 48px;
+        border-radius: 999px;
+        padding: .6rem 1.6rem;
+        font-weight: 700;
+    }
+}
+
+// ---------- Tablet ----------
+@include media-breakpoint-down(lg) {
+    .rbt-quiz-result {
+        grid-template-columns: auto minmax(0, 1fr);
+
+        .rbt-quiz-result-mascot {
+            display: none;
+        }
+    }
+}
+
+// ---------- Phone ----------
+@include media-breakpoint-down(md) {
+    .rbt-quiz-intro {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        padding: 1.25rem 1.1rem 1.1rem;
+
+        .rbt-quiz-mascot {
+            width: 84px;
+            align-self: flex-end;
+            margin: -.5rem 0 -1.25rem;
+        }
+    }
+
+    .rbt-quiz-start .btn,
+    .rbt-quiz-start .singlebutton,
+    .rbt-quiz-start form {
+        width: 100%;
+        display: block;
+    }
+
+    .rbt-qnav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: .25rem;
+        margin: 0 -.25rem;
+        scrollbar-width: thin;
+    }
+
+    .path-mod-quiz .que {
+        padding: 1.1rem;
+        border-radius: 16px;
+    }
+
+    // Previous / next as a bar at the bottom of the window while the question is on screen.
+    .path-mod-quiz #responseform .submitbtns {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        flex-wrap: nowrap;
+        // Edge to edge: the page content is inset by .5rem on phones.
+        margin: .5rem -.5rem 0;
+        padding: .65rem .75rem calc(.65rem + env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 1px solid $rbt-line;
+        box-shadow: 0 -6px 18px rgba($rbt-navy, .08);
+
+        .btn,
+        input[type="submit"] {
+            flex: 1 1 0;
+            min-width: 0;
+            white-space: normal;
+            font-size: .85rem;
+            line-height: 1.2;
+            padding: .45rem .6rem;
+        }
+
+        .mod_quiz-next-nav {
+            margin-left: 0;
+        }
+    }
+
+    .rbt-quiz-result {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 1rem;
+        padding: 1.5rem 1.1rem;
+
+        .rbt-chips,
+        .rbt-quiz-result-actions {
+            justify-content: center;
+        }
+
+        .rbt-quiz-result-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    .rbt-quiz-result-title {
+        font-size: 1.7rem;
+    }
+
+    // Moodle's "Sebelumnya / Selesai / Selanjutnya" bar: smaller text so the three items fit on one line.
+    #sticky-footer .course-linear-navigation {
+        font-size: .85rem;
+
+        .btn,
+        a {
+            font-size: .85rem;
+        }
+    }
+
+    .path-mod-assign {
+        .submissionstatustable {
+            padding: 1rem 1rem .25rem;
+
+            table.generaltable th {
+                width: 42%;
+            }
+        }
+
+        .mform fieldset#id_submissionheader {
+            padding: 1rem;
+        }
+
+        // "Simpan" stays reachable at the bottom while filling in the form.
+        #fgroup_id_buttonar {
+            position: sticky;
+            bottom: 0;
+            z-index: 3;
+            background: #fff;
+            margin: 0 -.5rem;
+            padding: .65rem .5rem calc(.65rem + env(safe-area-inset-bottom));
+            border-top: 1px solid $rbt-line;
+            box-shadow: 0 -6px 18px rgba($rbt-navy, .08);
+
+            // One compact row: "Simpan perubahan" and "Batal" side by side, no empty label column.
+            > .col-form-label {
+                display: none;
+            }
+
+            .felement .d-flex {
+                flex-wrap: nowrap;
+                gap: .5rem;
+            }
+
+            .fitem {
+                margin: 0 !important;
+                flex: 1 1 0;
+                min-width: 0;
+
+                &:first-child {
+                    flex-grow: 2;
+                }
+            }
+
+            .btn,
+            input[type="submit"] {
+                width: 100%;
+                margin: 0;
+            }
+        }
+    }
+}
+
+// ---------- Assignment grader header (mod/assign "Grade" page) ----------
+// Moodle fixes the user box at 60px; with the theme's 24px h4 and red link colour the name, email and due date
+// overflowed (due date cut in half) and all read as red. Compact, navy name with grey details.
+.path-mod-assign [data-region="grading-navigation"] {
+    [data-region="assignment-info"] a {
+        color: $rbt-red-ink;
+
+        &:hover,
+        &:focus {
+            color: mix(#000, $rbt-red, 34%);
+        }
+    }
+
+    [data-region="user-info"] {
+        h4 {
+            margin: 0;
+            font-size: 1.05rem;
+            line-height: 1.3;
+        }
+
+        a {
+            display: block;
+            color: $rbt-navy;
+            font-weight: 700;
+
+            &:hover,
+            &:focus {
+                color: $rbt-red;
+            }
+        }
+
+        .img-rounded {
+            width: 40px;
+            height: 40px;
+            margin-top: 2px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        em small {
+            display: block;
+            font-size: .8rem;
+            font-weight: 400;
+            line-height: 1.35;
+            color: #4A5363;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    [data-region="user-selector"] {
+        [data-action="previous-user"],
+        [data-action="next-user"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: $rbt-navy;
+            font-size: 1.35rem;
+            line-height: 1;
+            text-decoration: none;
+            vertical-align: middle;
+
+            &:hover,
+            &:focus {
+                background: $rbt-red-soft;
+                color: $rbt-red;
+            }
+        }
+    }
+
+    // Phones: Moodle stacks the header; let email/due date wrap, and keep the arrows beside the user picker
+    // (the picker's block-level input otherwise pushes them onto lines of their own).
+    @include media-breakpoint-down(md) {
+        [data-region="user-info"] {
+            display: table;
+            max-width: 100%;
+            margin: .25rem auto;
+
+            a {
+                position: relative;
+                padding-left: 50px;
+                min-height: 40px;
+            }
+
+            .img-rounded {
+                position: absolute;
+                top: 0;
+                left: 0;
+                margin: 0;
+            }
+        }
+
+        [data-region="user-selector"] .alignment {
+            position: relative;
+        }
+
+        [data-region="user-selector"] [data-region="input-field"] {
+            display: block;
+            margin: 0 40px;
+        }
+
+        [data-region="user-selector"] [data-action="previous-user"],
+        [data-region="user-selector"] [data-action="next-user"] {
+            position: absolute;
+            top: 0;
+            margin: 0;
+        }
+
+        [data-region="user-selector"] [data-action="previous-user"] {
+            left: 0;
+        }
+
+        [data-region="user-selector"] [data-action="next-user"] {
+            right: 0;
+        }
+    }
+}

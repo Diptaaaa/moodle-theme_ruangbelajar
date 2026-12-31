@@ -1,0 +1,396 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_boost/footer
+
+    Override of Boost's footer: adds a visible dark footer bar above Boost's footer popover.
+
+    Page footer.
+
+    Example context (json):
+    {
+        "output": {
+            "page_doc_link": "Documentation for this page",
+            "supportemail": "<a href=\"#\">Contact site support</a>",
+            "has_popover_links": true,
+            "services_support": "Services and support",
+            "login_info": "You are logged in as cute kitten",
+            "moodle_release": "90210",
+            "has_communication_links": true,
+            "communication_url": "https://element:8081/#/room/#yourroom:synapse",
+            "communication_link": "<a href=\"#\">Communication room</a>"
+        }
+    }
+}}
+{{! Log out confirmation (logged-in pages) or the goodbye card (login page right after logging out). }}
+{{{ output.rbt_logout_extras }}}
+<div class="rbt-sitefooter" role="contentinfo" data-rbt-fullbleed="always">
+    <div class="rbt-sitefooter-inner">
+        <div class="rbt-footer-brand">
+            <img src="{{output.rbt_logo_url}}" alt="" width="40" height="40">
+            <span>
+                <strong>{{output.rbt_brand_full}}</strong>
+                <small>{{#str}}loginsubtitle, theme_ruangbelajar{{/str}}</small>
+            </span>
+        </div>
+        <div class="rbt-footer-copy">{{{ output.rbt_footer_text }}}</div>
+    </div>
+</div>
+<footer id="page-footer" class="footer-popover bg-white" data-rbt-fullbleed="md-down">
+    <div data-region="footer-container-popover">
+        {{#output.has_communication_links}}
+            <button onclick="window.open('{{output.communication_url}}', '_blank', 'noreferrer')" class="btn btn-icon rounded-circle bg-primary text-white btn-footer-communication" aria-label="{{#str}}communicationroomlink, course{{/str}}">
+                {{#pix}}t/messages-o, core{{/pix}}
+            </button>
+        {{/output.has_communication_links}}
+        <button class="btn btn-icon rounded-circle text-bg-secondary btn-footer-popover" data-action="footer-popover" aria-label="{{#str}}showfooter, theme_boost{{/str}}">
+            {{#pix}}e/question, core{{/pix}}
+        </button>
+    </div>
+    <div class="footer-content-popover container" data-region="footer-content-popover">
+        {{#output.has_communication_links}}
+            <div class="footer-section p-3 border-bottom footer-link-communication">
+                <div class="footer-support-link">{{{ output.communication_link }}}</div>
+            </div>
+        {{/output.has_communication_links}}
+        {{# output.has_popover_links }}
+            <div class="footer-section p-3 border-bottom">
+                {{# output.page_doc_link }}
+                    <div class="footer-support-link">{{{ output.page_doc_link }}}</div>
+                {{/ output.page_doc_link }}
+
+                {{# output.services_support_link }}
+                    <div class="footer-support-link">{{{ output.services_support_link }}}</div>
+                {{/ output.services_support_link }}
+
+                {{# output.supportemail }}
+                    <div class="footer-support-link">{{{ output.supportemail }}}</div>
+                {{/ output.supportemail }}
+            </div>
+        {{/ output.has_popover_links }}
+        <div class="footer-section p-3 border-bottom">
+            <div class="logininfo">
+                {{{ output.login_info }}}
+            </div>
+            <div class="tool_usertours-resettourcontainer">
+            </div>
+            {{# output.telemetry_traceid }}
+                <div>
+                    <span id="telemetry_traceid" class="d-none">
+                        {{{ output.telemetry_traceid }}}
+                    </span>
+                    <a href="#" data-action="copytoclipboard" data-clipboard-target="#telemetry_traceid"
+                            data-clipboard-success-message="{{#str}}telemetrytraceidfooterlinkcopied, core{{/str}}">
+                        {{#str}}telemetrytraceidfooterlink, core{{/str}}
+                    </a>
+                </div>
+            {{/ output.telemetry_traceid }}
+            {{{ output.standard_footer_html }}}
+            {{{ output.standard_end_of_body_html }}}
+        </div>
+        <div class="footer-section p-3">
+            <div>{{#str}}poweredbymoodle, core{{/str}}</div>
+            {{#output.moodle_release}}
+                <div>
+                    {{#str}}version, core{{/str}} {{{ output.moodle_release }}}
+                </div>
+            {{/output.moodle_release}}
+        </div>
+    </div>
+
+    <div class="footer-content-debugging footer-dark bg-dark text-light">
+        <div class="container-fluid footer-dark-inner">
+            {{{ output.debug_footer_html }}}
+        </div>
+    </div>
+</footer>
+<button type="button" class="rbt-totop" data-rbt-totop aria-label="{{#str}}backtotop, theme_ruangbelajar{{/str}}" title="{{#str}}backtotop, theme_ruangbelajar{{/str}}">
+    <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="rbt-totop-track" cx="22" cy="22" r="20.5"/><circle class="rbt-totop-ring" cx="22" cy="22" r="20.5" pathLength="100"/></svg>
+    <i class="fa fa-arrow-up" aria-hidden="true"></i>
+</button>
+<script>
+// Floating navigation. Two marks at the top of the page (navbar.mustache) are watched
+// instead of every scroll event: body.rb-scrolled (page rails, phone shadow) and body.rbt-scrolled-far (Kembali ke atas).
+// Phones and tablets: one passive scroll listener, once per frame, hides the bar while scrolling down.
+(function() {
+    var body = document.body;
+    var nav = document.querySelector('.rbt-navbar');
+    var marks = document.querySelectorAll('[data-rbt-scrollmark]');
+    if (!nav || !marks.length || !('IntersectionObserver' in window)) {
+        return;
+    }
+    var seen = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            var far = entry.target.getAttribute('data-rbt-scrollmark') === 'far';
+            body.classList.toggle(far ? 'rbt-scrolled-far' : 'rb-scrolled', !entry.isIntersecting);
+            if (!far && entry.isIntersecting) {
+                body.classList.remove('rb-navhide');
+            }
+        });
+    });
+    marks.forEach(function(mark) {
+        seen.observe(mark);
+    });
+
+    var small = window.matchMedia('(max-width: 991.98px)');
+    var last = window.scrollY;
+    var queued = false;
+    var busy = function() {
+        // Keep the bar while one of its menus is open or the keyboard is in it.
+        return nav.querySelector('.dropdown-menu.show, .popover-region-container:not([aria-hidden="true"]), [aria-expanded="true"], :focus-visible');
+    };
+    window.addEventListener('scroll', function() {
+        if (queued) {
+            return;
+        }
+        queued = true;
+        window.requestAnimationFrame(function() {
+            queued = false;
+            var y = window.scrollY;
+            var moved = y - last;
+            if (Math.abs(moved) < 8) {
+                return;
+            }
+            last = y;
+            body.classList.toggle('rb-navhide', small.matches && moved > 0 && y > 120 && !busy());
+        });
+    }, {passive: true});
+    nav.addEventListener('focusin', function(e) {
+        if (e.target.matches(':focus-visible')) {
+            body.classList.remove('rb-navhide');
+        }
+    });
+
+    var top = document.querySelector('[data-rbt-totop]');
+    if (top) {
+        top.addEventListener('click', function() {
+            window.scrollTo({top: 0});
+            // Move the keyboard focus to the start of the page, without a second jump.
+            var start = document.getElementById('maincontent') || document.getElementById('page');
+            if (start) {
+                start.setAttribute('tabindex', '-1');
+                start.focus({preventScroll: true});
+            }
+        });
+    }
+})();
+</script>
+<script>
+// Eye button on the right of password fields that have no show/hide control of their own, e.g. "Ubah kata sandi".
+// Moodle's own toggles (login page, "Klik untuk memasukkan teks" fields) are left alone.
+(function() {
+    var show = '{{#str}}showpassword, theme_ruangbelajar{{/str}}';
+    var hide = '{{#str}}hidepassword, theme_ruangbelajar{{/str}}';
+    document.querySelectorAll('form input[type="password"]').forEach(function(input) {
+        if (input.closest('[data-passwordunmask], .rbt-pwfield, #login') || input.type === 'hidden' || input.offsetParent === null
+                || (input.parentElement && input.parentElement.querySelector('.toggle-sensitive-btn, [data-action="toggle-sensitive"]'))) {
+            return;
+        }
+        var wrap = document.createElement('span');
+        wrap.className = 'rbt-pwfield';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'rbt-pweye';
+        button.setAttribute('aria-label', show);
+        button.title = show;
+        button.setAttribute('aria-pressed', 'false');
+        button.innerHTML = '<i class="fa fa-eye" aria-hidden="true"></i>';
+        wrap.appendChild(button);
+        button.addEventListener('click', function() {
+            var visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            button.setAttribute('aria-label', visible ? hide : show);
+            button.title = visible ? hide : show;
+            button.querySelector('i').className = visible ? 'fa fa-eye-slash' : 'fa fa-eye';
+            input.focus();
+        });
+        // Never send or keep the password as plain text: hide it again before the form is sent.
+        if (input.form) {
+            input.form.addEventListener('submit', function() {
+                input.type = 'password';
+            });
+        }
+    });
+})();
+</script>
+<script>
+// Stretch the footer band (and, on phones, Boost's inline footer links) to the full window width.
+// Measured instead of fixed margins because #page's padding changes per layout and with the course index open.
+(function() {
+    var page = document.getElementById('page');
+    var mdDown = window.matchMedia('(max-width: 767.98px)');
+
+    // Activity bar ("Sebelumnya / Tandai selesai / Selanjutnya"): move it out of the content to just above the
+    // footer band. With position: sticky (ruangbelajar.scss) it stays at the bottom of the window while reading and
+    // stops above the footer at the end of the page, instead of covering the footer.
+    // Forms with sticky action buttons (activity/course settings, add user, ...) render their own #sticky-footer
+    // INSIDE the <form>: never move that one, or its submit buttons end up outside the form and stop working.
+    var bar = document.getElementById('sticky-footer');
+    var band = page ? page.querySelector(':scope > .rbt-sitefooter') : null;
+    if (bar && bar.closest('form')) {
+        // Form buttons: styled as a sticky bar at the end of the form (ruangbelajar.scss, .rbt-formbar).
+        bar.classList.add('rbt-formbar');
+        document.body.classList.add('rbt-form-footer');
+    } else if (bar && band && bar.parentElement !== page) {
+        page.insertBefore(bar, band);
+        bar.classList.add('rbt-docked');
+        bar.setAttribute('data-rbt-fullbleed', 'page');
+        document.body.classList.add('rbt-docked-footer');
+        // Shown unless Moodle really disables the bar (e.g. bulk editing). Boost's own "hide while scrolling down"
+        // on small screens is ignored here: the docked bar must still be there at the end of the page.
+        bar.classList.toggle('rbt-on', !bar.dataset.disable);
+        document.addEventListener('core/stickyfooter_state_changed', function(e) {
+            bar.classList.toggle('rbt-on', !!(e.detail && e.detail.enabled));
+        });
+    }
+
+    // Course index: a click anywhere on a section row opens/closes that section in place, like its arrow.
+    // (Moodle's own behaviour: the section name is a link to the single-section page and only ever expands.)
+    // Capture phase, so Moodle's own handler never sees the original click; the arrow click we pass on is handled
+    // by Bootstrap and Moodle as usual, which also remembers the open/closed state.
+    document.addEventListener('click', function(e) {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest) {
+            return; // Keep "open in new tab" on the section name.
+        }
+        var row = e.target.closest('#courseindex .courseindex-section-title');
+        if (!row || e.target.closest('.courseindex-chevron')) {
+            return;
+        }
+        var chevron = row.querySelector('.courseindex-chevron');
+        if (!chevron) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        chevron.click();
+    }, true);
+
+    // Phones: the navbar's course index / blocks buttons (navbar.mustache) work through Boost's own drawer toggles,
+    // which are hidden there (ruangbelajar.scss), so Boost keeps handling open/close, state and focus.
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest ? e.target.closest('[data-rbt-drawer]') : null;
+        if (!btn) {
+            return;
+        }
+        var target = btn.getAttribute('data-rbt-drawer');
+        var toggle = document.querySelector('.drawer-toggles [data-action="toggle"][data-target="' + target + '"]');
+        if (toggle) {
+            // Boost also listens for clicks on document and treats this one as a click outside the drawer
+            // (closing it again), so the original click stops here.
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            toggle.click();
+        }
+    });
+
+    // Course editing: "Drag to move" tooltip on draggable sections/activities, and in bulk edit (where Moodle turns
+    // dragging off) a hint above the sections. Re-applied when Moodle re-renders items or toggles bulk edit.
+    var content = document.querySelector('body.editing .course-content');
+    if (content && window.MutationObserver) {
+        var dragTip = {{#quote}}{{#str}}dragtomove, theme_ruangbelajar{{/str}}{{/quote}};
+        var bulkHint = {{#quote}}{{#str}}bulkdraghint, theme_ruangbelajar{{/str}}{{/quote}};
+        var tagDraggables = function() {
+            var bulk = document.body.classList.contains('bulkenabled');
+            content.querySelectorAll('.course-section-header.draggable, li.activity.draggable > .activity-item')
+                .forEach(function(el) {
+                    if (bulk && el.getAttribute('title') === dragTip) {
+                        el.removeAttribute('title');
+                    } else if (!bulk && !el.hasAttribute('title')) {
+                        el.setAttribute('title', dragTip);
+                    }
+                });
+            var hint = content.querySelector(':scope > .rbt-bulkhint');
+            if (bulk && !hint) {
+                hint = document.createElement('div');
+                hint.className = 'rbt-bulkhint';
+                hint.setAttribute('role', 'note');
+                hint.textContent = bulkHint;
+                content.insertBefore(hint, content.firstChild);
+            } else if (!bulk && hint) {
+                hint.remove();
+            }
+        };
+        // Moodle marks items "draggable" from its own JS after load, and re-renders them while editing.
+        var queued = false;
+        var queue = function() {
+            if (!queued) {
+                queued = true;
+                window.requestAnimationFrame(function() {
+                    queued = false;
+                    tagDraggables();
+                });
+            }
+        };
+        queue();
+        new MutationObserver(queue).observe(document.body, {attributes: true, attributeFilter: ['class']});
+        new MutationObserver(queue).observe(content, {childList: true, subtree: true, attributes: true,
+            attributeFilter: ['class']});
+    }
+
+    var fit = function() {
+        var vw = document.documentElement.clientWidth;
+        var body = document.body;
+        document.querySelectorAll('[data-rbt-fullbleed]').forEach(function(el) {
+            el.style.marginLeft = '';
+            el.style.marginRight = '';
+            el.style.paddingLeft = '';
+            el.style.paddingRight = '';
+            if (el.getAttribute('data-rbt-fullbleed') === 'md-down' && !mdDown.matches) {
+                return;
+            }
+            if (el.getAttribute('data-rbt-fullbleed') === 'page') {
+                // Span the page column edge to edge (beside any open drawer), content lined up with the page content.
+                var ps = window.getComputedStyle(page);
+                el.style.marginLeft = '-' + ps.paddingLeft;
+                el.style.marginRight = '-' + ps.paddingRight;
+                el.style.paddingLeft = ps.paddingLeft;
+                el.style.paddingRight = ps.paddingRight;
+                return;
+            }
+            var r = el.getBoundingClientRect();
+            el.style.marginLeft = (-r.left) + 'px';
+            el.style.marginRight = (r.right - vw) + 'px';
+            // Keep the content clear of an open course index / block drawer that floats over the band.
+            var drawers = page ? page.classList : body.classList;
+            if (!mdDown.matches && drawers.contains('show-drawer-left')) {
+                el.style.paddingLeft = (r.left + 20) + 'px';
+            }
+            if (!mdDown.matches && drawers.contains('show-drawer-right')) {
+                el.style.paddingRight = (vw - r.right + 20) + 'px';
+            }
+        });
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('load', fit);
+    if (page && window.ResizeObserver) {
+        new ResizeObserver(fit).observe(page);
+    }
+})();
+</script>
+{{#js}}
+require([
+    'theme_boost/footer-popover',
+    'core/copy_to_clipboard',
+], function(FooterPopover) {
+    FooterPopover.init();
+});
+{{/js}}
+

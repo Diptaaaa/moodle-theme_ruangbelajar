@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_ruangbelajar/logout_dialog
+
+    "Yakin mau keluar?" dialog with the mascot, opened by theme_ruangbelajar/logout when the log out link is clicked.
+    Without JavaScript the link logs out straight away, as in Moodle.
+
+    Example context (json):
+    {
+        "mascoturl": "#",
+        "title": "Yakin mau keluar, Budi?"
+    }
+}}
+<dialog class="rbt-logout" id="rbt-logout" aria-labelledby="rbt-logout-title" aria-describedby="rbt-logout-body">
+    <div class="rbt-logout-art" aria-hidden="true">
+        <img src="{{mascoturl}}" alt="" width="132" height="133">
+    </div>
+    <div class="rbt-logout-content">
+        <h2 class="rb-display rbt-logout-title" id="rbt-logout-title">{{title}}</h2>
+        <p class="rbt-logout-body" id="rbt-logout-body">{{#str}}logout_body, theme_ruangbelajar{{/str}}</p>
+        <div class="rbt-logout-actions">
+            <button type="button" class="btn btn-outline-secondary" data-rbt-logout="stay">{{#str}}logout_stay, theme_ruangbelajar{{/str}}</button>
+            <a href="#" class="btn btn-primary" data-rbt-logout="go">{{#str}}logout_confirm, theme_ruangbelajar{{/str}}</a>
+        </div>
+    </div>
+</dialog>

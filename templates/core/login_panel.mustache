@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core/login_panel
+
+    Brand panel on the login page: a stall with an awning, the logo, a headline and the mascot behind the counter.
+    Admin login instructions (auth instructions setting) still show under the headline when set.
+
+    Example context (json):
+    {
+        "output": {"rbt_logo_url": "#", "rbt_mascot_url": "#", "rbt_brand_full": "Akademi Contoh"},
+        "leftinstructions": ""
+    }
+}}
+<div class="rbt-login-panel">
+    <span class="rbt-login-awning" aria-hidden="true"></span>
+    <div class="rbt-login-panel-content">
+        <img src="{{output.rbt_logo_url}}" class="rbt-login-logo" alt="" width="112" height="112">
+        <div class="rbt-login-wordmark">
+            <span class="rbt-login-wordmark-name">{{output.rbt_brand_full}}</span>
+            <span class="rbt-login-wordmark-note">{{#str}}logintagline, theme_ruangbelajar{{/str}}</span>
+        </div>
+        <h1 class="rb-display rbt-login-title">{{#str}}loginheadline, theme_ruangbelajar{{/str}}</h1>
+        <p class="rbt-login-subtitle">{{#str}}loginsubtitle, theme_ruangbelajar{{/str}}</p>
+        {{#leftinstructions}}
+            <div class="rbt-login-instructions">{{{leftinstructions}}}</div>
+        {{/leftinstructions}}
+    </div>
+    <img src="{{output.rbt_mascot_url}}" class="rbt-login-mascot" alt="" width="240" height="242">
+    <span class="rbt-login-counter" aria-hidden="true"></span>
+</div>

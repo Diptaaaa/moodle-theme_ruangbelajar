@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>fonts/chewy-latin.woff2</location>
+    <name>Chewy</name>
+    <description>Display font for headings. Latin subset.</description>
+    <version>1.001</version>
+    <license>Apache</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://fonts.google.com/specimen/Chewy</repository>
+    <copyrights>
+      <copyright>2010 Font Diner, Inc DBA Sideshow</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/opensans-latin.woff2</location>
+    <name>Open Sans</name>
+    <description>Text font. Latin subset.</description>
+    <version>3.003</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <repository>https://github.com/googlefonts/opensans</repository>
+    <copyrights>
+      <copyright>2020 The Open Sans Project Authors</copyright>
+    </copyrights>
+  </library>
+  <library>
+    <location>fonts/opensans-latin-ext.woff2</location>
+    <name>Open Sans</name>
+    <description>Text font. Latin Extended subset.</description>
+    <version>3.003</version>
+    <license>OFL</license>
+    <licenseversion>1.1</licenseversion>
+    <repository>https://github.com/googlefonts/opensans</repository>
+    <copyrights>
+      <copyright>2020 The Open Sans Project Authors</copyright>
+    </copyrights>
+  </library>
+</libraries>

@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_boost/navbar
+
+    Override of Boost's navbar: brand block (logo and the two-part name from the theme settings)
+    that stays visible on phones next to the hamburger, and on phones the course index / blocks openers
+    (Boost floats those over the content there). Everything else is Boost's markup.
+
+    Floating navigation: two invisible marks at the top of the page tell the
+    footer script (IntersectionObserver) when the page is scrolled (page rails, phone shadow) and when it is one window down
+    (Kembali ke atas button). On desktop the bar is a capsule all the time (CSS). The reading line is CSS only.
+
+    Example context (json):
+    {
+        "output": {
+            "should_display_navbar_logo": false,
+            "rbt_logo_url": "#",
+            "rbt_brand_name": "Akademi",
+            "rbt_brand_sub": "Contoh",
+            "search_box": "",
+            "edit_switch": "",
+            "navbar_plugin_output": ""
+        },
+        "config": {"homeurl": "#"},
+        "sitename": "Akademi Contoh",
+        "courseindex": "",
+        "hasblocks": false
+    }
+}}
+<div class="rbt-scrollmark" data-rbt-scrollmark="top" aria-hidden="true"></div>
+<div class="rbt-scrollmark rbt-scrollmark-far" data-rbt-scrollmark="far" aria-hidden="true"></div>
+<nav class="navbar fixed-top bg-body navbar-expand rbt-navbar" aria-label="{{#str}}sitemenubar, admin{{/str}}">
+    <div class="container-fluid">
+        <button class="navbar-toggler aabtn d-block d-lg-none px-1 my-1 border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
+            <span class="navbar-toggler-icon"></span>
+            <span class="visually-hidden">{{#str}}sidepanel, core{{/str}}</span>
+        </button>
+
+        <a href="{{{ config.homeurl }}}" class="navbar-brand rbt-brand d-flex align-items-center m-0 me-lg-4 p-0 aabtn">
+            <img src="{{output.rbt_logo_url}}" class="rbt-brand-logo" alt="" width="36" height="36">
+            <span class="rbt-brand-text">
+                <span class="rbt-brand-name">{{output.rbt_brand_name}}</span>
+                <span class="rbt-brand-sub">{{output.rbt_brand_sub}}</span>
+            </span>
+        </a>
+        {{#courseindex}}
+        {{! Phones: the course index opener lives here instead of floating over the content (footer.mustache script). }}
+        <button type="button" class="btn btn-icon rbt-drawerbtn d-md-none ms-1" data-rbt-drawer="theme_boost-drawers-courseindex"
+            title="{{#str}}opendrawerindex, core{{/str}}">
+            <span class="visually-hidden">{{#str}}opendrawerindex, core{{/str}}</span>
+            {{#pix}} e/sidebar_left, core {{/pix}}
+        </button>
+        {{/courseindex}}
+        {{#primarymoremenu}}
+            <div class="primary-navigation">
+                {{> core/primarymoremenu}}
+            </div>
+        {{/primarymoremenu}}
+
+        {{# output.page_heading_menu}}
+            <ul class="navbar-nav d-none d-lg-flex my-1 px-1">
+                <!-- page_heading_menu -->
+                {{{ output.page_heading_menu }}}
+            </ul>
+        {{/output.page_heading_menu}}
+
+        <div id="usernavigation" class="navbar-nav ms-auto h-100">
+            {{#hasblocks}}
+            <button type="button" class="btn btn-icon rbt-drawerbtn d-md-none align-self-center me-1" data-rbt-drawer="theme_boost-drawers-blocks"
+                title="{{#str}}opendrawerblocks, core{{/str}}">
+                <span class="visually-hidden">{{#str}}opendrawerblocks, core{{/str}}</span>
+                {{#pix}} e/sidebar_right, core {{/pix}}
+            </button>
+            {{/hasblocks}}
+            {{# output.search_box }}
+                {{{ output.search_box }}}
+            {{/output.search_box}}
+            {{#langmenu}}
+                {{> theme_boost/language_menu }}
+                <div class="divider border-start h-75 align-self-center mx-1"></div>
+            {{/langmenu}}
+            {{# output.colour_mode_menu }}
+                {{{ . }}}
+                <div class="divider border-start h-75 align-self-center mx-1"></div>
+            {{/ output.colour_mode_menu }}
+            {{{ output.edit_switch }}}
+            {{# output.navbar_plugin_output }}
+            {{{ . }}}
+                <div class="divider border-start h-75 align-self-center mx-1"></div>
+            {{/output.navbar_plugin_output}}
+            {{#usermenu}}
+                <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
+                    {{> core/user_menu }}
+                </div>
+            {{/usermenu}}
+        </div>
+    </div>
+</nav>
+
+{{> theme_boost/primary-drawer-mobile }}

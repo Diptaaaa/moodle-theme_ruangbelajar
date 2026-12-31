@@ -1,0 +1,11 @@
+# Sistem dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Hasil lokal
+node_modules/
+*.log
+*.sql
+.env

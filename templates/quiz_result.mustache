@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_ruangbelajar/quiz_result
+
+    Result screen above the quiz review: score ring, pass/fail message, summary and next steps.
+
+    Example context (json):
+    {
+        "score": "80", "maxscore": "100", "dash": 261.3, "hasscore": true, "circumference": 326.73,
+        "passed": true, "failed": false, "neutral": false,
+        "title": "Mantap! Kamu lulus", "subtitle": "Nilai lulus 80",
+        "right": 4, "wrong": 1, "showwrong": true, "unanswered": 0, "duration": "3 menit 10 detik", "mascot": "#",
+        "reviewurl": "#", "retryurl": "", "backurl": "#", "confetti": [{"i": 1}]
+    }
+}}
+<section class="rbt-quiz-result {{#passed}}is-passed{{/passed}}{{#failed}}is-failed{{/failed}}{{#neutral}}is-neutral{{/neutral}}">
+    {{#confetti}}<span class="rbt-confetti rbt-confetti-{{i}}" aria-hidden="true"></span>{{/confetti}}
+    <div class="rbt-quiz-result-score">
+        <svg class="rbt-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="rbt-ring-track" cx="60" cy="60" r="52"></circle>
+            {{#hasscore}}<circle class="rbt-ring-value" cx="60" cy="60" r="52" stroke-dasharray="{{dash}} {{circumference}}"></circle>{{/hasscore}}
+        </svg>
+        <div class="rbt-ring-text">
+            <strong>{{score}}</strong>
+            <span>/ {{maxscore}}</span>
+        </div>
+    </div>
+    <div class="rbt-quiz-result-body">
+        <h2 class="rb-display rbt-quiz-result-title">{{title}}</h2>
+        {{#subtitle}}<p class="rbt-quiz-result-sub">{{subtitle}}</p>{{/subtitle}}
+        <ul class="rbt-chips">
+            <li class="rbt-chip rbt-chip-green"><i class="fa fa-check" aria-hidden="true"></i> {{#str}}quiz_result_right, theme_ruangbelajar, {{right}}{{/str}}</li>
+            {{#showwrong}}<li class="rbt-chip rbt-chip-red"><i class="fa fa-xmark" aria-hidden="true"></i> {{#str}}quiz_result_wrong, theme_ruangbelajar, {{wrong}}{{/str}}</li>{{/showwrong}}
+            {{#unanswered}}<li class="rbt-chip rbt-chip-grey"><i class="fa fa-minus" aria-hidden="true"></i> {{#str}}quiz_result_unanswered, theme_ruangbelajar, {{unanswered}}{{/str}}</li>{{/unanswered}}
+            {{#duration}}<li class="rbt-chip"><i class="fa fa-clock" aria-hidden="true"></i> {{duration}}</li>{{/duration}}
+        </ul>
+        <div class="rbt-quiz-result-actions">
+            <a class="btn btn-primary" href="{{reviewurl}}"><i class="fa fa-book-open" aria-hidden="true"></i> {{#str}}quiz_result_review, theme_ruangbelajar{{/str}}</a>
+            {{#retryurl}}<a class="btn rbt-btn-outline" href="{{retryurl}}"><i class="fa fa-rotate" aria-hidden="true"></i> {{#str}}quiz_result_retry, theme_ruangbelajar{{/str}}</a>{{/retryurl}}
+            <a class="btn rbt-btn-outline" href="{{backurl}}">{{#str}}quiz_result_back, theme_ruangbelajar{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+    <img class="rbt-quiz-result-mascot" src="{{mascot}}" alt="" width="160" height="160">
+</section>
